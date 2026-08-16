@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - site-update.zip
+      - .github/workflows/apply-site-update.yml
 
 permissions:
   contents: write
@@ -20,6 +21,7 @@ jobs:
           unzip -o site-update.zip
           rm site-update.zip
           rm -f CNAME
+          rm -f .github/workflows/jekyll.yml
 
       - name: Commit expanded files
         run: |
