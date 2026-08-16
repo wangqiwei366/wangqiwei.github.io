@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>网站在线运营台</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><img src="https://raw.githubusercontent.com/wangqiwei366/wangqiwei366.github.io/master/img/favicon-haibara.png" alt=""></span>
+        <div>
+          <strong>在线运营台</strong>
+          <small>wangqiwei366.github.io</small>
+        </div>
+      </div>
+      <nav>
+        <button class="nav active" data-view="dashboard">总览</button>
+        <button class="nav" data-view="publish">发布新文章</button>
+        <button class="nav" data-view="posts">文章管理</button>
+        <button class="nav" data-view="about">自我介绍</button>
+        <button class="nav" data-view="progress">发布进度</button>
+      </nav>
+      <p id="statusText">等待连接 GitHub</p>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <h1 id="pageTitle">总览</h1>
+          <p id="pageSubtitle">在任何设备上管理这个 GitHub Pages 网站。</p>
+        </div>
+        <button class="primary" id="newPostBtn">发布新文章</button>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>私密后端连接</h2>
+            <span class="pill" id="tokenState">未连接</span>
+          </div>
+          <div class="token-grid">
+            <label>后端地址
+              <input id="apiInput" autocomplete="off" placeholder="https://...workers.dev">
+            </label>
+            <label>管理密码
+              <input id="passwordInput" type="password" autocomplete="off" placeholder="输入管理密码">
+            </label>
+            <div class="actions">
+              <button class="primary" id="saveTokenBtn">保存到本设备</button>
+              <button class="ghost" id="forgetTokenBtn">清除</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div><span>文章</span><strong id="postCount">0</strong></div>
+          <div><span>仓库</span><strong>GitHub</strong></div>
+          <div><span>状态</span><strong id="repoState">未检查</strong></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>最近文章</h2>
+            <button class="ghost" id="refreshBtn">刷新</button>
+          </div>
+          <div id="recentList" class="list"></div>
+        </div>
+      </section>
+
+      <section class="view" id="publishView">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="editorTitle">发布新文章</h2>
+              <p class="meta" id="editorMeta">写完后会直接发布到 GitHub。</p>
+            </div>
+            <div class="actions">
+              <button class="ghost" id="cancelEditBtn">取消修改</button>
+              <button class="primary" id="publishBtn">发布</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>标题<input id="postTitle" placeholder="输入文章标题"></label>
+            <label>副标题<input id="postSubtitle" placeholder="可以不填"></label>
+            <label>日期<input id="postDate" type="datetime-local"></label>
+            <label>作者<input id="postAuthor" value="kimi"></label>
+            <label>封面图<input id="postImage" placeholder="img/home-bg.jpg 或 https://..."></label>
+            <label>标签<input id="postTags" placeholder="用逗号分隔"></label>
+          </div>
+          <div class="editor-toolbar" aria-label="文章排版工具">
+            <select id="fontSizeSelect" title="字号">
+              <option value="">字号</option>
+              <option value="15">小字</option>
+              <option value="17">正文</option>
+              <option value="20">大字</option>
+              <option value="24">特大</option>
+            </select>
+            <select id="fontWeightSelect" title="字重">
+              <option value="">粗细</option>
+              <option value="400">常规</option>
+              <option value="600">半粗</option>
+              <option value="700">加粗</option>
+            </select>
+            <button class="tool-btn" id="applyFontBtn" title="应用字号和粗细">应用</button>
+            <button class="tool-btn" data-format="h2" title="二级标题">H2</button>
+            <button class="tool-btn" data-format="h3" title="三级标题">H3</button>
+            <button class="tool-btn" data-format="bold" title="加粗">B</button>
+            <button class="tool-btn" data-format="italic" title="斜体">I</button>
+            <button class="tool-btn" data-format="quote" title="引用">"</button>
+            <button class="tool-btn" data-format="bullet" title="项目列表">•</button>
+            <button class="tool-btn" data-format="number" title="编号列表">1.</button>
+            <button class="tool-btn" data-format="link" title="链接">Link</button>
+            <button class="tool-btn" data-format="image" title="图片">Img</button>
+            <button class="tool-btn" data-format="divider" title="分隔线">---</button>
+          </div>
+          <textarea id="postBody" spellcheck="false" placeholder="在这里写正文，选中文字后可用上方按钮排版。"></textarea>
+          <div class="preview" id="preview"></div>
+        </article>
+      </section>
+
+      <section class="view" id="postsView">
+        <div class="manager">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>文章列表</h2>
+              <input id="searchInput" placeholder="搜索">
+            </div>
+            <div id="postList" class="list"></div>
+          </div>
+          <article class="panel">
+            <div class="panel-head">
+              <h2 id="readerTitle">选择一篇文章</h2>
+              <div class="actions">
+                <button class="ghost" id="editBtn">修改文章</button>
+                <button class="ghost danger" id="deleteBtn">删除文章</button>
+              </div>
+            </div>
+            <div class="meta" id="readerMeta">选择文章后可查看内容。</div>
+            <div class="preview" id="readerBody"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="aboutView">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>自我介绍</h2>
+              <p class="meta">这里会同步到网站 About 页面。</p>
+            </div>
+            <div class="actions">
+              <button class="ghost" id="loadAboutBtn">重新载入</button>
+              <button class="primary" id="saveAboutBtn">保存自我介绍</button>
+            </div>
+          </div>
+          <div class="about-editor">
+            <label>中文介绍
+              <textarea id="aboutZh" spellcheck="false" placeholder="写中文自我介绍"></textarea>
+            </label>
+            <label>英文介绍
+              <textarea id="aboutEn" spellcheck="false" placeholder="Write the English about text"></textarea>
+            </label>
+          </div>
+          <div class="preview" id="aboutPreview"></div>
+        </article>
+      </section>
+
+      <section class="view" id="progressView">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>发布进度</h2>
+            <button class="ghost" id="clearProgressBtn">清空</button>
+          </div>
+          <div id="progressList" class="progress-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
