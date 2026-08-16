@@ -21,6 +21,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Restore imported post filenames
+        run: |
+          python3 <<'PY'
+          import os
+
+          replacements = {
+              b"2026-06-04-": "2026-06-04-历史的伤疤与现实的镜像.md",
+              b"2026-06-17-": "2026-06-17-独裁者的生日惊雷.md",
+              b"2026-06-18-": "2026-06-18-走出考场-却走进了-无声-的社会.md",
+              b"2026-07-08-": "2026-07-08-自由的250年.md",
+          }
+          directory = b"_posts"
+          for entry in os.listdir(directory):
+              try:
+                  entry.decode("utf-8")
+              except UnicodeDecodeError:
+                  target = replacements.get(entry[:11])
+                  if target is None:
+                      raise RuntimeError(f"Unknown non-UTF-8 post filename: {entry!r}")
+                  os.replace(
+                      os.path.join(directory, entry),
+                      os.path.join(directory, target.encode("utf-8")),
+                  )
+          PY
+
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
